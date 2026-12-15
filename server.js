@@ -361,7 +361,8 @@ app.use((err, req, res, next) => {
 const { rows: [{ ready }] } = await db.query(`SELECT to_regclass('products') IS NOT NULL AS ready`);
 if (!ready) {
   console.log('⏳ Baza birinchi marta to\'ldirilmoqda...');
-  console.log(`✅ Seeded: ${await seed(db)}`);
+  // Transaction: seed oxirigacha tugamasa (masalan Ctrl+C), hech narsa saqlanmaydi va keyingi safar qaytadan boshlanadi
+  console.log(`✅ Seeded: ${await db.transaction((tx) => seed(tx))}`);
 }
 const port = process.env.PORT || 3000;
 app.listen(port, () => console.log(`✅ API:  http://localhost:${port}\n📖 Docs: http://localhost:${port}/docs`));
